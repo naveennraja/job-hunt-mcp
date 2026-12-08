@@ -29,7 +29,7 @@ afterEach(() => {
   renameControl.fail = false;
 });
 
-describe("store", () => {
+describe("store (P1, R7, R9)", () => {
   it("P1 uses the sample file when the real file is missing", async () => {
     const dir = await tempDataDir();
     await copySampleTo(dir, SAMPLE_FILE);
@@ -43,7 +43,7 @@ describe("store", () => {
     expect(resolveDataPath(dir)).toBe(join(dir, REAL_FILE));
   });
 
-  it("loads and validates all sample records", async () => {
+  it("P1 sample file loads and passes validation (12 records)", async () => {
     const apps = await loadApplications(SAMPLE_PATH);
     expect(apps).toHaveLength(12);
   });
@@ -104,7 +104,7 @@ describe("store", () => {
     expect(resolveWritePath(dir)).toBe(join(dir, REAL_FILE));
   });
 
-  it("loadApplications with missingOk returns [] for a missing file", async () => {
+  it("R5 before the first add, a missing real file reads as no applications", async () => {
     const dir = await tempDataDir();
     expect(await loadApplications(join(dir, REAL_FILE), { missingOk: true })).toEqual([]);
   });
@@ -154,8 +154,8 @@ describe("R8 atomic writes", () => {
   });
 });
 
-describe("source field", () => {
-  it('source is read as "" when an older file has no source field', async () => {
+describe("source field (R5, R6)", () => {
+  it('R5 source is read as "" when an older file has no source field', async () => {
     const dir = await tempDataDir();
     const sample = await loadApplications(SAMPLE_PATH);
     const old = sample.map(({ source: _source, ...rest }) => rest);

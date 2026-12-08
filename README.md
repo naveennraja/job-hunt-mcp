@@ -1,5 +1,8 @@
 # job-hunt-mcp
 
+[![CI](https://github.com/naveennraja/job-hunt-mcp/actions/workflows/ci.yml/badge.svg)](https://github.com/naveennraja/job-hunt-mcp/actions/workflows/ci.yml)
+[![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
+
 A small local [MCP](https://modelcontextprotocol.io) server that lets Claude read and update my job-hunt tracker, so I never apply to the same role twice and never miss a follow-up.
 
 I ask in plain English ("What's due today?", "Have I applied to Acme before?") and Claude calls the right tool.
@@ -87,7 +90,7 @@ You need macOS or Windows with the [Claude Desktop app](https://claude.ai/downlo
 **1. Get the code and build it**
 
 ```bash
-git clone https://github.com/YOUR-USERNAME/job-hunt-mcp.git
+git clone https://github.com/naveennraja/job-hunt-mcp.git
 cd job-hunt-mcp
 nvm use          # switches to Node 20 from .nvmrc (skip if you installed Node 20 directly)
 npm install
@@ -186,6 +189,7 @@ data/               sample data (committed) and your real data (git-ignored)
 - **Built with Claude Code** as a pair programmer. For each tool I approved a plan listing every file it would touch, it wrote failing tests, then the code, then ran the checks. I read every diff before it was committed.
 - **Tests are the gate.** Each tool has unit tests for its logic and end-to-end tests through a real MCP client (in-memory transport). Test names cite the SPEC rule they prove, e.g. `R4 check_duplicate "globex" finds 2`. The clock is injected, so date tests never depend on the real date.
 - **Small, meaningful commits:** one per tool.
+- **CI:** GitHub Actions runs the typecheck and the full test suite on every push and pull request.
 
 ## What's next
 
@@ -193,3 +197,7 @@ data/               sample data (committed) and your real data (git-ignored)
 - **`weekly_summary` tool:** applied / interviewing / rejected counts for the week.
 - **MCP resource** `applications://summary`.
 - **Smarter duplicate matching:** ignore generic role words like "engineer" and "senior".
+
+## Licence
+
+[MIT](LICENSE) © 2026 Naveen N Raja

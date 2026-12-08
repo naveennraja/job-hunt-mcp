@@ -14,7 +14,7 @@
     "dev": "tsx src/index.ts",
     "build": "tsc -p tsconfig.build.json",
     "start": "node dist/index.js",
-    "test": "vitest run",
+    "test": "vitest run --reporter=verbose",
     "typecheck": "tsc --noEmit"
   },
   "dependencies": {
