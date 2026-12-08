@@ -9,10 +9,13 @@ import {
   getApplicationInput,
   getApplicationHandler,
 } from "./tools/get-application.js";
+import { DUE_FOLLOWUPS, dueFollowupsInput, dueFollowupsHandler } from "./tools/due-followups.js";
 
 export type ServerOptions = {
   /** Path to the applications JSON file. Defaults to the real file, else the sample (P1). */
   dataPath?: string;
+  /** Today's date as YYYY-MM-DD. Defaults to today in Europe/Dublin (R9); tests inject a fixed date. */
+  today?: () => string;
 };
 
 export function createServer(options: ServerOptions = {}): McpServer {
@@ -40,6 +43,18 @@ export function createServer(options: ServerOptions = {}): McpServer {
       annotations: { readOnlyHint: true },
     },
     getApplicationHandler(options.dataPath),
+  );
+
+  server.registerTool(
+    DUE_FOLLOWUPS,
+    {
+      title: "Due follow-ups",
+      description:
+        "List active applications (To apply, Applied, Interviewing, Submitted) whose follow-up date is on or before the given date (default: today, Europe/Dublin), oldest first.",
+      inputSchema: dueFollowupsInput,
+      annotations: { readOnlyHint: true },
+    },
+    dueFollowupsHandler({ dataPath: options.dataPath, today: options.today }),
   );
 
   return server;

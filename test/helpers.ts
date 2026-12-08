@@ -3,7 +3,7 @@ import { tmpdir } from "node:os";
 import { join, resolve } from "node:path";
 import { Client } from "@modelcontextprotocol/sdk/client/index.js";
 import { InMemoryTransport } from "@modelcontextprotocol/sdk/inMemory.js";
-import { createServer } from "../src/server.js";
+import { createServer, type ServerOptions } from "../src/server.js";
 
 export const SAMPLE_PATH = resolve(import.meta.dirname, "..", "data", "sample-applications.json");
 
@@ -25,8 +25,11 @@ export async function writeRaw(dir: string, name: string, contents: string): Pro
 }
 
 /** Connect a real MCP client to the server over an in-memory transport. */
-export async function connectClient(dataPath = SAMPLE_PATH): Promise<Client> {
-  const server = createServer({ dataPath });
+export async function connectClient(
+  dataPath = SAMPLE_PATH,
+  options: Omit<ServerOptions, "dataPath"> = {},
+): Promise<Client> {
+  const server = createServer({ ...options, dataPath });
   const [clientTransport, serverTransport] = InMemoryTransport.createLinkedPair();
   const client = new Client({ name: "test-client", version: "0.0.0" });
   await Promise.all([server.connect(serverTransport), client.connect(clientTransport)]);

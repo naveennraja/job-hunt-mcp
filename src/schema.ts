@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { isoDateOrEmpty } from "./dates.js";
 
 export const STATUSES = [
   "To apply",
@@ -27,8 +28,8 @@ export const ApplicationSchema = z.object({
   role: z.string(),
   status: StatusSchema,
   fit: FitSchema,
-  applied: z.string(),
-  follow: z.string(),
+  applied: isoDateOrEmpty("applied"),
+  follow: isoDateOrEmpty("follow"),
   salary: z.string(),
   mode: z.string(),
   next: z.string(),

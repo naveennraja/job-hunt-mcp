@@ -46,4 +46,30 @@ describe("store", () => {
     expect(err).toBeInstanceOf(UserError);
     expect(err.message).toMatch(/invalid record \(at 0\.status\): status must be one of/);
   });
+
+  it("R9 rejects a record whose follow date is not YYYY-MM-DD", async () => {
+    const dir = await tempDataDir();
+    const sample = await loadApplications(SAMPLE_PATH);
+    const bad = sample.map((a, i) => (i === 3 ? { ...a, follow: "8 Dec" } : a));
+    const path = await writeRaw(dir, REAL_FILE, JSON.stringify(bad));
+    const err = await loadApplications(path).catch((e) => e);
+    expect(err).toBeInstanceOf(UserError);
+    expect(err.message).toMatch(/invalid record \(at 3\.follow\): follow must be a date in YYYY-MM-DD format or empty/);
+  });
+
+  it("R9 rejects a record whose applied date is impossible", async () => {
+    const dir = await tempDataDir();
+    const sample = await loadApplications(SAMPLE_PATH);
+    const bad = sample.map((a, i) => (i === 0 ? { ...a, applied: "2026-02-30" } : a));
+    const path = await writeRaw(dir, REAL_FILE, JSON.stringify(bad));
+    const err = await loadApplications(path).catch((e) => e);
+    expect(err).toBeInstanceOf(UserError);
+    expect(err.message).toMatch(/invalid record \(at 0\.applied\): applied must be a date in YYYY-MM-DD format or empty/);
+  });
+
+  it("R9 accepts empty applied and follow dates", async () => {
+    const apps = await loadApplications(SAMPLE_PATH);
+    expect(apps.some((a) => a.applied === "")).toBe(true);
+    expect(apps.some((a) => a.follow === "")).toBe(true);
+  });
 });
