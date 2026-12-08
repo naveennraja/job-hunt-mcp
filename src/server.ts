@@ -12,6 +12,11 @@ import {
 import { DUE_FOLLOWUPS, dueFollowupsInput, dueFollowupsHandler } from "./tools/due-followups.js";
 import { CHECK_DUPLICATE, checkDuplicateInput, checkDuplicateHandler } from "./tools/check-duplicate.js";
 import { ADD_APPLICATION, addApplicationInput, addApplicationHandler } from "./tools/add-application.js";
+import {
+  UPDATE_APPLICATION,
+  updateApplicationInput,
+  updateApplicationHandler,
+} from "./tools/update-application.js";
 
 export type ServerOptions = {
   /** Path to the applications JSON file. Defaults to the real file, else the sample (P1). */
@@ -83,6 +88,18 @@ export function createServer(options: ServerOptions = {}): McpServer {
       annotations: { readOnlyHint: false, destructiveHint: false, idempotentHint: false },
     },
     addApplicationHandler({ dataPath: options.dataPath, now: options.now }),
+  );
+
+  server.registerTool(
+    UPDATE_APPLICATION,
+    {
+      title: "Update application",
+      description:
+        "Change fields of an existing application by id (case-insensitive). Only the fields given are changed; updated is set automatically. Unknown id is an error.",
+      inputSchema: updateApplicationInput,
+      annotations: { readOnlyHint: false, destructiveHint: false, idempotentHint: true },
+    },
+    updateApplicationHandler({ dataPath: options.dataPath, now: options.now }),
   );
 
   return server;

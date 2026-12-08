@@ -6,13 +6,13 @@ import { UserError, runTool, toolText, type ToolResult } from "../errors.js";
 
 export const ADD_APPLICATION = "add_application";
 
-const requiredText = (field: string) =>
+export const requiredText = (field: string) =>
   z
     .string({ error: (issue) => (issue.input === undefined ? `${field} is required` : `${field} must be text`) })
     .trim()
     .min(1, `${field} must not be empty`);
 
-const optionalText = (field: string) => z.string({ error: `${field} must be text` }).optional();
+export const optionalText = (field: string) => z.string({ error: `${field} must be text` }).optional();
 
 export const addApplicationInput = {
   company: requiredText("company").describe("Company name. If via a recruiter, include agency and client."),
