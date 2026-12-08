@@ -10,6 +10,7 @@ import {
   getApplicationHandler,
 } from "./tools/get-application.js";
 import { DUE_FOLLOWUPS, dueFollowupsInput, dueFollowupsHandler } from "./tools/due-followups.js";
+import { CHECK_DUPLICATE, checkDuplicateInput, checkDuplicateHandler } from "./tools/check-duplicate.js";
 
 export type ServerOptions = {
   /** Path to the applications JSON file. Defaults to the real file, else the sample (P1). */
@@ -55,6 +56,18 @@ export function createServer(options: ServerOptions = {}): McpServer {
       annotations: { readOnlyHint: true },
     },
     dueFollowupsHandler({ dataPath: options.dataPath, today: options.today }),
+  );
+
+  server.registerTool(
+    CHECK_DUPLICATE,
+    {
+      title: "Check duplicate",
+      description:
+        "Use BEFORE applying: find past applications (any status) at a matching company, each with status and applied date. If role is given, matches sharing role words are flagged likelyDuplicate and listed first.",
+      inputSchema: checkDuplicateInput,
+      annotations: { readOnlyHint: true },
+    },
+    checkDuplicateHandler(options.dataPath),
   );
 
   return server;
