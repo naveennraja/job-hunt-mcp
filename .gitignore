@@ -1,0 +1,7 @@
+node_modules/
+dist/
+coverage/
+.env
+
+# P1: real tracker data stays private
+data/applications.json
