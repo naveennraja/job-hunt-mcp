@@ -42,9 +42,9 @@ Everything runs on your machine. There are no network calls, and your data never
 | R1 | `list_applications` | List applications, newest updated first. Optional filters: `status`, `company` (substring, case-insensitive). |
 | R2 | `get_application` | One application by `id` (case-insensitive), or a clear "not found" error. |
 | R3 | `due_followups` | Active applications (To apply, Applied, Interviewing, Submitted) with a follow-up on or before `date` (default: today in Europe/Dublin), oldest first. |
-| R4 | `check_duplicate` | **Use before applying.** Past applications (any status) at a matching company. With `role`, matches sharing role words are flagged `likelyDuplicate` and ranked first. |
-| R5 | `add_application` | Add an application with a generated `company-role` id. If a similar one exists, it refuses and Claude asks you for the posting's job id: saved as `company-role-<jobId>`, or `company-role-2` if there isn't one. |
-| R6 | `update_application` | Change any fields of an application by `id`. `updated` is set automatically. |
+| R4 | `check_duplicate` | **Use before applying.** Past applications (any status) at a matching company, with where you applied. With `role`, matches sharing role words are flagged `likelyDuplicate` and ranked first. |
+| R5 | `add_application` | Add an application with a generated `company-role` id. If a similar one exists, it refuses and Claude asks you for the posting's job id: saved as `company-role-<jobId>`, or `company-role-2` if there isn't one. Marking it Applied or Submitted needs to know where you applied (LinkedIn, Company site, Indeed, Agency, Referral, Other); Claude asks if you didn't say. |
+| R6 | `update_application` | Change any fields of an application by `id`. `updated` is set automatically. Moving it to Applied or Submitted asks where you applied if that isn't recorded yet. |
 
 Rules every tool follows:
 - **R7:** inputs are validated with zod, and errors are plain English, never stack traces.
@@ -66,7 +66,7 @@ A week later a *different* agency messages me about a "Front End Developer at a 
 
 > **Me:** Have I already applied for a front end role at Global Bank?
 >
-> **Claude** *(calls `check_duplicate` with company "global bank", role "Front End Developer", then `get_application` for the details)*: Yes. BluePeak submitted you for **Front End Developer (contract)** on 2026-12-01 (`likelyDuplicate: true`), and its next action says you signed an exclusive right to represent. Don't let a second agency submit you.
+> **Claude** *(calls `check_duplicate` with company "global bank", role "Front End Developer", then `get_application` for the details)*: Yes. BluePeak (source: *Agency*) submitted you for **Front End Developer (contract)** on 2026-12-01 (`likelyDuplicate: true`), and its next action says you signed an exclusive right to represent. Don't let a second agency submit you.
 
 The company match is a case-insensitive substring, so "global bank" finds the record even though the agency name comes first. Role words are compared without regard to case or punctuation, and records that share them are ranked first.
 
@@ -156,7 +156,7 @@ claude mcp add job-hunt -- "$(which node)" "$(pwd)/dist/index.js"
 - `applied` and `follow` must be `YYYY-MM-DD` or empty. A bad date stops the file from loading, with a message naming the record and field.
 - To go back to the sample data, delete `data/applications.json`. If you tried a test add before importing your real tracker, delete the file first so the test entry doesn't end up in your real data.
 
-Each record has these fields: `id`, `company`, `role`, `status` (To apply · Applied · Interviewing · Submitted · Rejected · Closed), `fit` (Green · Yellow · Orange), `applied`, `follow`, `salary`, `mode`, `next`, `notes`, `updated`.
+Each record has these fields: `id`, `company`, `role`, `status` (To apply · Applied · Interviewing · Submitted · Rejected · Closed), `fit` (Green · Yellow · Orange), `applied`, `source` (where you applied: LinkedIn · Company site · Indeed · Agency · Referral · Other, or empty), `follow`, `salary`, `mode`, `next`, `notes`, `updated`.
 
 ## Development
 

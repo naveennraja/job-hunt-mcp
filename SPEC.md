@@ -25,6 +25,7 @@ A small local MCP server that lets Claude (Claude Code or Claude Desktop) read a
 | status | enum | `To apply`, `Applied`, `Interviewing`, `Submitted`, `Rejected`, `Closed` |
 | fit | enum | `Green`, `Yellow`, `Orange` |
 | applied | string | ISO date or empty |
+| source | enum | where applied: `LinkedIn`, `Company site`, `Indeed`, `Agency`, `Referral`, `Other`, or empty (not applied yet); missing in older files = empty |
 | follow | string | ISO date of next follow-up, or empty |
 | salary | string | free text |
 | mode | string | location / hybrid / remote |
@@ -38,9 +39,9 @@ A small local MCP server that lets Claude (Claude Code or Claude Desktop) read a
 | R1 | `list_applications` | optional `status`, `company` (substring, case-insensitive) | matching applications, newest `updated` first |
 | R2 | `get_application` | `id` | one application, or a clear "not found" error |
 | R3 | `due_followups` | optional `date` (default today) | active applications (`Applied`, `Interviewing`, `Submitted`, `To apply`) with `follow` on or before `date`, oldest first |
-| R4 | `check_duplicate` | `company`, optional `role` | possible matches by company (and role words), each with status and applied date — used BEFORE applying |
-| R5 | `add_application` | company, role, status, fit, optional others; optional `jobId` or `differentPosting` | the new record; generated `id` (`company-role`, kebab-case); refuses if `id` already exists and asks for the posting's job id: with `jobId` saves as `company-role-<jobId>`, with `differentPosting` saves as `company-role-2` (or next free number) |
-| R6 | `update_application` | `id` + fields to change | the updated record; `updated` set automatically; unknown `id` is an error |
+| R4 | `check_duplicate` | `company`, optional `role` | possible matches by company (and role words), each with status, applied date and source — used BEFORE applying |
+| R5 | `add_application` | company, role, status, fit, optional others; optional `jobId` or `differentPosting` | the new record; generated `id` (`company-role`, kebab-case); refuses if `id` already exists and asks for the posting's job id: with `jobId` saves as `company-role-<jobId>`, with `differentPosting` saves as `company-role-2` (or next free number); status `Applied`/`Submitted` requires `source`, otherwise refuses and asks where the user applied |
+| R6 | `update_application` | `id` + fields to change | the updated record; `updated` set automatically; unknown `id` is an error; changing status to `Applied`/`Submitted` requires `source` if the record has none |
 
 ## Rules
 - R7: Every tool validates input with zod and returns a clear error message, never a stack trace.

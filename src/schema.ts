@@ -21,6 +21,23 @@ export const FitSchema = z.enum(FITS, {
   error: `fit must be one of: ${FITS.join(", ")}`,
 });
 
+/** Where the application was made. */
+export const SOURCES = ["LinkedIn", "Company site", "Indeed", "Agency", "Referral", "Other"] as const;
+
+/** A source, or "" when not applied yet (R7 message lists the options). */
+export const SourceSchema = z.enum(["", ...SOURCES], {
+  error: `source must be one of: ${SOURCES.join(", ")}, or empty`,
+});
+
+/** Statuses that mean "I have applied": a source is required when a record moves into one of them. */
+export const NEEDS_SOURCE: readonly Status[] = ["Applied", "Submitted"];
+
+/** Plain-English refusal that tells Claude to ask the user where they applied. */
+export function askForSource(tool: string): string {
+  const options = `${SOURCES.slice(0, -1).join(", ")} or ${SOURCES.at(-1)}`;
+  return `Where did you apply? Ask the user: ${options}, then call ${tool} again with source.`;
+}
+
 /** One application record, as stored in the JSON file (see SPEC data model). */
 export const ApplicationSchema = z.object({
   id: z.string(),
@@ -29,6 +46,7 @@ export const ApplicationSchema = z.object({
   status: StatusSchema,
   fit: FitSchema,
   applied: isoDateOrEmpty("applied"),
+  source: SourceSchema.default(""), // older files without source still load
   follow: isoDateOrEmpty("follow"),
   salary: z.string(),
   mode: z.string(),

@@ -1,5 +1,5 @@
 import { existsSync } from "node:fs";
-import { StatusSchema, FitSchema, type Application } from "../schema.js";
+import { StatusSchema, FitSchema, SourceSchema, NEEDS_SOURCE, askForSource, type Application } from "../schema.js";
 import { loadApplications, saveApplications, resolveWritePath } from "../store.js";
 import { isoDateOrEmpty } from "../dates.js";
 import { UserError, runTool, toolText, type ToolResult } from "../errors.js";
@@ -8,7 +8,7 @@ import { requiredText, optionalText } from "./add-application.js";
 
 export const UPDATE_APPLICATION = "update_application";
 
-const EDITABLE = ["company", "role", "status", "fit", "applied", "follow", "salary", "mode", "next", "notes"] as const;
+const EDITABLE = ["company", "role", "status", "fit", "applied", "source", "follow", "salary", "mode", "next", "notes"] as const;
 type Editable = (typeof EDITABLE)[number];
 
 export const updateApplicationInput = {
@@ -18,6 +18,9 @@ export const updateApplicationInput = {
   status: StatusSchema.optional().describe("New status."),
   fit: FitSchema.optional().describe("New fit: Green, Yellow or Orange."),
   applied: isoDateOrEmpty("applied").optional().describe('Date applied (YYYY-MM-DD), or "" to clear.'),
+  source: SourceSchema.optional().describe(
+    "Where the user applied: LinkedIn, Company site, Indeed, Agency, Referral or Other. Required when changing status to Applied or Submitted if the record has no source yet.",
+  ),
   follow: isoDateOrEmpty("follow").optional().describe('Next follow-up date (YYYY-MM-DD), or "" to clear.'),
   salary: optionalText("salary").describe("Salary or rate, free text."),
   mode: optionalText("mode").describe("Location / hybrid / remote."),
@@ -51,6 +54,12 @@ export function updateApplication(
   }
 
   const app: Application = { ...current, ...changes, updated: now().toISOString() };
+
+  const becomesApplied =
+    input.status !== undefined && input.status !== current.status && NEEDS_SOURCE.includes(input.status);
+  if (becomesApplied && !app.source) {
+    throw new UserError(askForSource(UPDATE_APPLICATION));
+  }
   return { app, apps: apps.map((a) => (a === current ? app : a)) };
 }
 

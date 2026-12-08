@@ -71,7 +71,7 @@ export function createServer(options: ServerOptions = {}): McpServer {
     {
       title: "Check duplicate",
       description:
-        "Use BEFORE applying: find past applications (any status) at a matching company, each with status and applied date. If role is given, matches sharing role words are flagged likelyDuplicate and listed first.",
+        "Use BEFORE applying: find past applications (any status) at a matching company, each with status, applied date and source (where applied). If role is given, matches sharing role words are flagged likelyDuplicate and listed first.",
       inputSchema: checkDuplicateInput,
       annotations: { readOnlyHint: true },
     },
@@ -83,7 +83,7 @@ export function createServer(options: ServerOptions = {}): McpServer {
     {
       title: "Add application",
       description:
-        "Add a new job application. The id is generated as company-role. If a similar application already exists it refuses and explains what to ask the user; then call again with jobId or differentPosting.",
+        "Add a new job application. The id is generated as company-role. If a similar application already exists it refuses and explains what to ask the user; then call again with jobId or differentPosting. Status Applied or Submitted needs source (where the user applied).",
       inputSchema: addApplicationInput,
       annotations: { readOnlyHint: false, destructiveHint: false, idempotentHint: false },
     },
@@ -95,7 +95,7 @@ export function createServer(options: ServerOptions = {}): McpServer {
     {
       title: "Update application",
       description:
-        "Change fields of an existing application by id (case-insensitive). Only the fields given are changed; updated is set automatically. Unknown id is an error.",
+        "Change fields of an existing application by id (case-insensitive). Only the fields given are changed; updated is set automatically. Unknown id is an error. Changing status to Applied or Submitted needs a source if the record has none.",
       inputSchema: updateApplicationInput,
       annotations: { readOnlyHint: false, destructiveHint: false, idempotentHint: true },
     },

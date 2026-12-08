@@ -21,6 +21,7 @@ function record(overrides: Partial<Application>): Application {
     status: "Applied",
     fit: "Green",
     applied: "",
+    source: "",
     follow: "",
     salary: "",
     mode: "",

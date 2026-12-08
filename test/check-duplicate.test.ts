@@ -19,6 +19,7 @@ function record(overrides: Partial<Application>): Application {
     status: "Applied",
     fit: "Green",
     applied: "",
+    source: "",
     follow: "",
     salary: "",
     mode: "",
@@ -76,6 +77,11 @@ describe("R4 check_duplicate (logic)", () => {
     expect(ids(result)).toEqual(["agency-bluepeak-client-bank-frontend"]);
   });
 
+  it("R4 check_duplicate shows where each past application was made", () => {
+    const [match] = checkDuplicate(apps, "global bank");
+    expect(match!.source).toBe("Agency");
+  });
+
   it('R4 check_duplicate "unknown co" returns no matches', () => {
     expect(checkDuplicate(apps, "unknown co")).toEqual([]);
   });
@@ -101,10 +107,10 @@ describe("R4 check_duplicate (logic)", () => {
     expect(ids(checkDuplicate(list, "acme")).sort()).toEqual(["closed", "rejected"]);
   });
 
-  it("R4 check_duplicate returns only id, company, role, status, applied, likelyDuplicate", () => {
+  it("R4 check_duplicate returns only id, company, role, status, applied, source, likelyDuplicate", () => {
     const [match] = checkDuplicate(apps, "acme fintech");
     expect(Object.keys(match!).sort()).toEqual(
-      ["applied", "company", "id", "likelyDuplicate", "role", "status"].sort(),
+      ["applied", "company", "id", "likelyDuplicate", "role", "source", "status"].sort(),
     );
   });
 });
@@ -136,6 +142,7 @@ describe("R4 check_duplicate (via MCP client)", () => {
       role: "Senior Frontend Engineer",
       status: "Applied",
       applied: "2026-12-03",
+      source: "LinkedIn",
       likelyDuplicate: true,
     });
   });

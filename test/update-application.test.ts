@@ -60,7 +60,7 @@ describe("R6 update_application (logic)", () => {
     })();
     expect(err).toBeInstanceOf(UserError);
     expect((err as Error).message).toBe(
-      "Nothing to update: give at least one field to change (company, role, status, fit, applied, follow, salary, mode, next, notes).",
+      "Nothing to update: give at least one field to change (company, role, status, fit, applied, source, follow, salary, mode, next, notes).",
     );
   });
 });
@@ -137,5 +137,55 @@ describe("R6 update_application (via MCP client)", () => {
       expect(textOf(result)).toContain(message);
       expect(textOf(result)).not.toMatch(/\n\s+at /);
     }
+  });
+});
+
+describe("R6 update_application source (where applied)", () => {
+  const ASK =
+    "Where did you apply? Ask the user: LinkedIn, Company site, Indeed, Agency, Referral or Other, then call update_application again with source.";
+  const UMBRELLA = "umbrella-health-ui-engineer"; // To apply, no source
+
+  it("R6 update_application refuses changing status to Applied when there is no source", async () => {
+    const apps = await loadApplications(SAMPLE_PATH);
+    expect(() => updateApplication(apps, { id: UMBRELLA, status: "Applied" }, now)).toThrow(ASK);
+  });
+
+  it("R6 update_application refuses changing status to Submitted when there is no source", async () => {
+    const apps = await loadApplications(SAMPLE_PATH);
+    expect(() => updateApplication(apps, { id: UMBRELLA, status: "Submitted" }, now)).toThrow(ASK);
+  });
+
+  it("R6 update_application allows status Applied together with a source", async () => {
+    const apps = await loadApplications(SAMPLE_PATH);
+    const { app } = updateApplication(apps, { id: UMBRELLA, status: "Applied", source: "Company site", applied: "2026-12-08" }, now);
+    expect(app).toMatchObject({ status: "Applied", source: "Company site", applied: "2026-12-08" });
+  });
+
+  it("R6 update_application allows status Applied when the record already has a source", async () => {
+    const apps = await loadApplications(SAMPLE_PATH);
+    const { app } = updateApplication(apps, { id: "stark-labs-ai-engineer", status: "Applied" }, now); // source Agency
+    expect(app.status).toBe("Applied");
+  });
+
+  it("R6 update_application can set the source on its own", async () => {
+    const apps = await loadApplications(SAMPLE_PATH);
+    expect(updateApplication(apps, { id: UMBRELLA, source: "Referral" }, now).app.source).toBe("Referral");
+  });
+
+  it("R6 update_application does not block other changes on records without a source", async () => {
+    const apps = await loadApplications(SAMPLE_PATH);
+    const { app } = updateApplication(apps, { id: "soylent-data-frontend", status: "Rejected" }, now); // Closed, no source
+    expect(app.status).toBe("Rejected");
+    const applied = apps.map((a) => (a.id === UMBRELLA ? { ...a, status: "Applied" as const } : a)); // Applied, no source
+    expect(updateApplication(applied, { id: UMBRELLA, notes: "Chased by email" }, now).app.notes).toBe("Chased by email");
+  });
+
+  it("R6 update_application via client: Applied without source is refused and the file is unchanged", async () => {
+    const { path, client } = await setup();
+    const before = await readFile(path, "utf8");
+    const result = await client.callTool({ name: "update_application", arguments: { id: UMBRELLA, status: "Applied" } });
+    expect(result.isError).toBe(true);
+    expect(textOf(result)).toBe(ASK);
+    expect(await readFile(path, "utf8")).toBe(before);
   });
 });

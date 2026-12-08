@@ -153,3 +153,26 @@ describe("R8 atomic writes", () => {
     expect(await readFile(path, "utf8")).toBe(before);
   });
 });
+
+describe("source field", () => {
+  it('source is read as "" when an older file has no source field', async () => {
+    const dir = await tempDataDir();
+    const sample = await loadApplications(SAMPLE_PATH);
+    const old = sample.map(({ source: _source, ...rest }) => rest);
+    const path = await writeRaw(dir, REAL_FILE, JSON.stringify(old));
+    const apps = await loadApplications(path);
+    expect(apps.every((a) => a.source === "")).toBe(true);
+  });
+
+  it("R7 an invalid source in the file is reported in plain English", async () => {
+    const dir = await tempDataDir();
+    const sample = await loadApplications(SAMPLE_PATH);
+    const bad = sample.map((a, i) => (i === 2 ? { ...a, source: "Glassdoor" } : a));
+    const path = await writeRaw(dir, REAL_FILE, JSON.stringify(bad));
+    const err = await loadApplications(path).catch((e) => e);
+    expect(err).toBeInstanceOf(UserError);
+    expect(err.message).toMatch(
+      /invalid record \(at 2\.source\): source must be one of: LinkedIn, Company site, Indeed, Agency, Referral, Other, or empty/,
+    );
+  });
+});

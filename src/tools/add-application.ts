@@ -1,5 +1,5 @@
 import { z } from "zod";
-import { StatusSchema, FitSchema, type Application } from "../schema.js";
+import { StatusSchema, FitSchema, SourceSchema, NEEDS_SOURCE, askForSource, type Application } from "../schema.js";
 import { loadApplications, saveApplications, resolveWritePath } from "../store.js";
 import { isoDateOrEmpty } from "../dates.js";
 import { UserError, runTool, toolText, type ToolResult } from "../errors.js";
@@ -20,6 +20,9 @@ export const addApplicationInput = {
   status: StatusSchema.describe("Current status."),
   fit: FitSchema.describe("How well the role fits: Green, Yellow or Orange."),
   applied: isoDateOrEmpty("applied").optional().describe("Date applied (YYYY-MM-DD), or leave out."),
+  source: SourceSchema.optional().describe(
+    "Where the user applied: LinkedIn, Company site, Indeed, Agency, Referral or Other. Required when status is Applied or Submitted; ask the user if unknown.",
+  ),
   follow: isoDateOrEmpty("follow").optional().describe("Next follow-up date (YYYY-MM-DD), or leave out."),
   salary: optionalText("salary").describe("Salary or rate, free text."),
   mode: optionalText("mode").describe("Location / hybrid / remote."),
@@ -42,6 +45,7 @@ export type AddApplicationInput = {
   status: Application["status"];
   fit: Application["fit"];
   applied?: string;
+  source?: Application["source"];
   follow?: string;
   salary?: string;
   mode?: string;
@@ -109,6 +113,11 @@ export function addApplication(apps: Application[], input: AddApplicationInput, 
     }
   }
 
+  // Checked after the id, so a duplicate is reported before asking where they applied.
+  if (NEEDS_SOURCE.includes(input.status) && !input.source) {
+    throw new UserError(askForSource(ADD_APPLICATION));
+  }
+
   return {
     id,
     company: input.company,
@@ -116,6 +125,7 @@ export function addApplication(apps: Application[], input: AddApplicationInput, 
     status: input.status,
     fit: input.fit,
     applied: input.applied ?? "",
+    source: input.source ?? "",
     follow: input.follow ?? "",
     salary: input.salary ?? "",
     mode: input.mode ?? "",

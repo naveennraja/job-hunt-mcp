@@ -21,7 +21,7 @@ export const checkDuplicateInput = {
 
 export type CheckDuplicateInput = { company: string; role?: string };
 
-export type DuplicateMatch = Pick<Application, "id" | "company" | "role" | "status" | "applied"> & {
+export type DuplicateMatch = Pick<Application, "id" | "company" | "role" | "status" | "applied" | "source"> & {
   /** True when the company matches AND at least one role word overlaps. */
   likelyDuplicate: boolean;
 };
@@ -64,6 +64,7 @@ export function checkDuplicate(apps: Application[], company: string, role?: stri
       role: app.role,
       status: app.status,
       applied: app.applied,
+      source: app.source,
       likelyDuplicate: score > 0,
     }));
 }
