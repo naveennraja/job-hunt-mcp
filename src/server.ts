@@ -11,12 +11,15 @@ import {
 } from "./tools/get-application.js";
 import { DUE_FOLLOWUPS, dueFollowupsInput, dueFollowupsHandler } from "./tools/due-followups.js";
 import { CHECK_DUPLICATE, checkDuplicateInput, checkDuplicateHandler } from "./tools/check-duplicate.js";
+import { ADD_APPLICATION, addApplicationInput, addApplicationHandler } from "./tools/add-application.js";
 
 export type ServerOptions = {
   /** Path to the applications JSON file. Defaults to the real file, else the sample (P1). */
   dataPath?: string;
   /** Today's date as YYYY-MM-DD. Defaults to today in Europe/Dublin (R9); tests inject a fixed date. */
   today?: () => string;
+  /** Current time, used for the automatic `updated` timestamp. Tests inject a fixed time. */
+  now?: () => Date;
 };
 
 export function createServer(options: ServerOptions = {}): McpServer {
@@ -68,6 +71,18 @@ export function createServer(options: ServerOptions = {}): McpServer {
       annotations: { readOnlyHint: true },
     },
     checkDuplicateHandler(options.dataPath),
+  );
+
+  server.registerTool(
+    ADD_APPLICATION,
+    {
+      title: "Add application",
+      description:
+        "Add a new job application. The id is generated as company-role. If a similar application already exists it refuses and explains what to ask the user; then call again with jobId or differentPosting.",
+      inputSchema: addApplicationInput,
+      annotations: { readOnlyHint: false, destructiveHint: false, idempotentHint: false },
+    },
+    addApplicationHandler({ dataPath: options.dataPath, now: options.now }),
   );
 
   return server;

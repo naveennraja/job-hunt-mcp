@@ -39,7 +39,7 @@ A small local MCP server that lets Claude (Claude Code or Claude Desktop) read a
 | R2 | `get_application` | `id` | one application, or a clear "not found" error |
 | R3 | `due_followups` | optional `date` (default today) | active applications (`Applied`, `Interviewing`, `Submitted`, `To apply`) with `follow` on or before `date`, oldest first |
 | R4 | `check_duplicate` | `company`, optional `role` | possible matches by company (and role words), each with status and applied date — used BEFORE applying |
-| R5 | `add_application` | company, role, status, fit, optional others | the new record; generated `id`; refuses if `id` already exists |
+| R5 | `add_application` | company, role, status, fit, optional others; optional `jobId` or `differentPosting` | the new record; generated `id` (`company-role`, kebab-case); refuses if `id` already exists and asks for the posting's job id: with `jobId` saves as `company-role-<jobId>`, with `differentPosting` saves as `company-role-2` (or next free number) |
 | R6 | `update_application` | `id` + fields to change | the updated record; `updated` set automatically; unknown `id` is an error |
 
 ## Rules
