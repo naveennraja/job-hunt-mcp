@@ -4,6 +4,11 @@ import {
   listApplicationsInput,
   listApplicationsHandler,
 } from "./tools/list-applications.js";
+import {
+  GET_APPLICATION,
+  getApplicationInput,
+  getApplicationHandler,
+} from "./tools/get-application.js";
 
 export type ServerOptions = {
   /** Path to the applications JSON file. Defaults to the real file, else the sample (P1). */
@@ -23,6 +28,18 @@ export function createServer(options: ServerOptions = {}): McpServer {
       annotations: { readOnlyHint: true },
     },
     listApplicationsHandler(options.dataPath),
+  );
+
+  server.registerTool(
+    GET_APPLICATION,
+    {
+      title: "Get application",
+      description:
+        "Get one job application by its id (case-insensitive). Returns a clear error if no application has that id.",
+      inputSchema: getApplicationInput,
+      annotations: { readOnlyHint: true },
+    },
+    getApplicationHandler(options.dataPath),
   );
 
   return server;
